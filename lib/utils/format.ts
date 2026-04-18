@@ -13,5 +13,7 @@ export function formatDateID(value: string | Date) {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
   }).format(date);
 }

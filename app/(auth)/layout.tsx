@@ -5,7 +5,9 @@ import { redirect } from 'next/navigation';
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  if (session?.user?.id) redirect('/');
+  if (session?.accessToken || session?.error === 'SessionExpired') {
+    redirect('/');
+  }
   return (
     <div className="bg-[#F6F6F8] flex items-center flex-col h-screen">
       <nav className="p-4 w-full flex items-center gap-2">

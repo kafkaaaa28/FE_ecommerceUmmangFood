@@ -1,21 +1,34 @@
-const AUTH_API = process.env.NEXT_PUBLIC_AUTH_API_URL!;
+import { apiFetch } from '@/lib/utils/api/express.client';
 
 export async function requestOtpApi(email: string) {
-  const res = await fetch(`${AUTH_API}/auth/request-otp`, {
+  const res = await apiFetch(`/auth/request-otp`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ email }),
   });
-  if (!res.ok) throw new Error('Failed to request OTP');
-  return res.json();
+
+  if (!res.ok) {
+    throw {
+      status: res.status,
+      code: res.data?.code ?? null,
+      message: res.data?.message ?? 'Gagal meminta OTP',
+    };
+  }
+
+  return res.data;
 }
 
 export async function Logout() {
-  const res = await fetch('/api/auth/logout', {
+  const res = await apiFetch('/api/auth/logout', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
   });
-  console.log('response', res);
-  if (!res.ok) throw new Error('Failed to request OTP phone');
-  return res;
+  if (!res.ok) {
+    throw {
+      status: res.status,
+      code: res.data?.code ?? null,
+      message: res.data?.message ?? 'Gagal Logout',
+    };
+  }
+  return res.data;
 }

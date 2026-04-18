@@ -12,7 +12,15 @@ export const phoneRequestController = () => {
     defaultValues: { phone: '' },
   });
   const submit = form.handleSubmit(async ({ phone }) => {
-    await requestOtpPhone(phone);
+    const result = await requestOtpPhone(phone);
+
+    if (!result?.ok) {
+      form.setError('phone', {
+        type: 'server',
+        message: result?.data?.message ?? result?.message ?? 'Gagal mengirim OTP',
+      });
+      return;
+    }
     setPhoneValue(phone);
     setOpenDialogPhone(true);
   });

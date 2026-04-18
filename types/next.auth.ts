@@ -7,6 +7,7 @@ declare module 'next-auth' {
     email: string;
     name: string;
     role: string;
+    image: string | null;
     accessToken: string;
     refreshToken: string;
     accessTokenExpiresAt: number;
@@ -18,6 +19,7 @@ declare module 'next-auth' {
       email: string;
       name: string;
       role: string;
+      image: string | null;
     };
     accessToken?: string;
     error?: string;
@@ -31,6 +33,7 @@ declare module 'next-auth/jwt' {
       email: string;
       name: string;
       role: string;
+      image: string | null;
     };
     accessToken?: string;
     refreshToken?: string;

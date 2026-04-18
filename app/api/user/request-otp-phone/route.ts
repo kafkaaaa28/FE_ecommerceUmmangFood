@@ -1,14 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { apiFetchWithAuth } from '@/lib/fecthapiwithauth';
+import { apiFetchwithAuth } from '@/lib/utils/api/express.server';
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
+  try {
+    const body = await req.json();
 
-  const result = await apiFetchWithAuth('/user/requestOtp-phone', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  });
+    const result = await apiFetchwithAuth('/user/requestOtp-phone', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    return NextResponse.json(result);
+  } catch (error) {
+    console.error('POST /user/requestOtp-phone error:', error);
 
-  return NextResponse.json({ ok: Boolean(result?.data?.ok) }, { status: result?.status ?? 200 });
+    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+  }
 }

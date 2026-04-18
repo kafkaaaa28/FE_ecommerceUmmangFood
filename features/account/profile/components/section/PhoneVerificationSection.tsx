@@ -4,11 +4,14 @@ import { phoneRequestController } from '../../controllers/phoneRequestController
 import { DialogVerifyOtpPhone } from '../dialog/dialogVerifyPhone';
 import { RequestOtpPhone } from '../form/RequestOtpPhone';
 type Props = {
-  Dataphone: string;
+  Dataphone: {
+    phone: string;
+    phoneVerifiedAt: string | Date | null;
+  };
 };
 export function PhoneVerificationSection({ Dataphone }: Props) {
   const { submit, form, Controller, openDialogPhone, setOpenDialogPhone, phoneValue } = phoneRequestController();
-  const hasPhoneFromDb = Boolean(Dataphone);
+  const hasPhoneFromDb = Boolean(Dataphone.phone);
   const {
     formState: { errors, isSubmitting },
   } = form;

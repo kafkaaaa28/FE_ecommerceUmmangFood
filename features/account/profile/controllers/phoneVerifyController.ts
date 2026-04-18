@@ -60,9 +60,9 @@ export function useVerifyPhoneOtpController(phone: string, open: boolean, onSucc
   };
 
   const submit = form.handleSubmit(async ({ otp }) => {
+    await VerifyOtpPhone(phone, otp);
+    onSuccess?.();
     try {
-      await VerifyOtpPhone(phone, otp);
-      onSuccess?.();
     } catch {
       form.setError('otp', {
         message: 'OTP salah atau kadaluarsa.',

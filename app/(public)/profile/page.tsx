@@ -4,6 +4,8 @@ import { ProfileHeader } from '@/features/account/profile/components/Profile/Pro
 import { ProfileSidebar } from '@/features/account/profile/components/Profile/ProfileSidebar';
 import { ProfileTabs } from '@/features/account/profile/components/Profile/ProfileTabs';
 import { ProfileNotLogin } from '@/features/account/profile/components/Profile/ProfileNotLogin';
+import DialogLogout from '@/components/common/Dialog/DilaogLogout';
+import { ProfileContentClient } from '@/features/account/profile/components/Profile/ProfileContentClient';
 export const metadata: Metadata = {
   title: 'Profil Saya',
   description: 'Kelola profil, alamat, pembayaran, pesanan, wishlist, dan pengaturan akun Anda.',
@@ -15,23 +17,14 @@ export const metadata: Metadata = {
 
 export default async function ProfilePage() {
   const profile = await getUserProfile();
-  if (!profile) {
-    return <ProfileNotLogin />;
-  }
+  if (profile.kind === 'guest') return <ProfileNotLogin />;
+  if (profile.kind === 'error' && profile.shouldAutoLogout) return <DialogLogout open />;
+  if (profile.kind === 'error') return <div>Gagal memuat profil.</div>;
 
   return (
     <main className="min-h-screen pb-10 pt-6">
       <div className="container mx-auto max-w-7xl px-4">
-        <div className="flex flex-col gap-10 lg:flex-row">
-          <aside className="order-2 lg:order-1 lg:w-1/4">
-            <ProfileSidebar profile={profile} />
-          </aside>
-
-          <section className="order-1 space-y-6 lg:order-2 lg:w-3/4">
-            <ProfileHeader profile={profile} />
-            <ProfileTabs profile={profile} />
-          </section>
-        </div>
+        <ProfileContentClient profile={profile.data.data} />
       </div>
     </main>
   );

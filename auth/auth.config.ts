@@ -4,11 +4,12 @@ import { verifyOtp } from '@/features/auth/api/api';
 import { verifyauthOtpSchema } from '@/features/auth/schema/auth.schema';
 import { refreshAccessTokenOnce } from './auth.api';
 import { AppToken } from './auth.types';
+import { image } from 'framer-motion/client';
 const secret = process.env.BETTER_AUTH_SECRET;
 if (!secret) {
   throw new Error('BETTER_AUTH_SECRET is not defined in environment variables');
 }
-export const { handlers, auth } = NextAuth({
+export const { handlers, auth, signOut } = NextAuth({
   secret,
   session: { strategy: 'jwt', maxAge: 60 * 60 * 24 * 3 },
   pages: {
@@ -33,12 +34,12 @@ export const { handlers, auth } = NextAuth({
 
           const result = await verifyOtp(email, otp);
           if (!result?.data) return null;
-          console.log(result);
           return {
             id: result.data.user.id,
             email: result.data.user.email,
             name: result.data.user.name,
             role: result.data.user.role,
+            image: result.data.user.image,
             accessToken: result.data.accessToken,
             refreshToken: result.data.refreshToken,
             accessTokenExpiresAt: Date.now() + result.data.accessTokenExpiresInSeconds * 1000,
@@ -61,6 +62,7 @@ export const { handlers, auth } = NextAuth({
             email: user.email,
             name: user.name,
             role: user.role,
+            image: user.image,
           },
           accessToken: user.accessToken,
           refreshToken: user.refreshToken,
@@ -88,6 +90,13 @@ export const { handlers, auth } = NextAuth({
     },
 
     async session({ session, token }) {
+      if (token.error === 'SessionExpired' || !token.accessToken) {
+        session.user = undefined as any;
+        session.accessToken = undefined;
+        session.error = token.error as string | undefined;
+        return session;
+      }
+
       if (token.user) {
         session.user = {
           ...session.user,
@@ -95,12 +104,12 @@ export const { handlers, auth } = NextAuth({
           email: token.user.email,
           name: token.user.name,
           role: token.user.role,
+          image: token.user.image,
         };
       }
 
       session.accessToken = token.accessToken as string | undefined;
       session.error = token.error as string | undefined;
-
       return session;
     },
   },

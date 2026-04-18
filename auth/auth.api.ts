@@ -4,6 +4,7 @@ export async function refreshAccessToken(token: AppToken): Promise<AppToken> {
   if (!token.refreshToken) {
     return {
       ...token,
+      user: undefined,
       accessToken: undefined,
       refreshToken: undefined,
       error: 'SessionExpired',
@@ -30,6 +31,7 @@ export async function refreshAccessToken(token: AppToken): Promise<AppToken> {
       if (response.status === 401) {
         return {
           ...token,
+          user: undefined,
           accessToken: undefined,
           refreshToken: undefined,
           error: 'SessionExpired',
@@ -91,6 +93,7 @@ export async function refreshAccessTokenOnce(token: AppToken): Promise<AppToken>
   if (!token.refreshToken) {
     return {
       ...token,
+      user: undefined,
       accessToken: undefined,
       refreshToken: undefined,
       error: 'SessionExpired',

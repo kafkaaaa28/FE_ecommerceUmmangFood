@@ -58,16 +58,12 @@ export interface UserProfile {
   name: string;
   email: string;
   phone: string | null;
-  avatarUrl: string | null;
-  coverUrl: string | null;
-  bio: string | null;
+  image: string | null;
   status: string;
-  phoneVerifiedAt: String | Date;
-  points: string;
+  phoneVerifiedAt: string | Date | null;
   updatedAt: string;
   role: string;
   createdAt: string;
-  balance: number | null;
   joinedAt: string;
   stats: {
     totalOrders: number;

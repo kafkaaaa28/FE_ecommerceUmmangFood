@@ -15,7 +15,6 @@ export function useLogout() {
     setIsLoading(true);
     try {
       const result = await logoutCurrent();
-      console.log(`result`, result);
       if (!result.ok) {
         toast.error('Logout server gagal, tapi sesi lokal sudah ditutup', {
           position: 'top-center',

@@ -1,20 +1,26 @@
-import { apiFetch } from '@/lib/express.server';
-import { apiFetchWithAuth } from '@/lib/fecthapiwithauth';
+import { apiFetchwithAuth } from '@/lib/utils/api/express.server';
 
 export async function getUserProfile() {
   try {
-    const response = await apiFetchWithAuth('/user/me', {
+    const response = await apiFetchwithAuth('/user/me', {
       method: 'GET',
     });
-    if (response.status === 401) {
-      return null;
+    if (response.status === 401 && response.data?.code === 'UNAUTHORIZED') {
+      return { kind: 'guest' as const };
     }
+
     if (!response.ok) {
-      throw new Error('Failed to fetch user profile');
+      return {
+        kind: 'error' as const,
+        status: response.status,
+        code: response.data?.code ?? null,
+        message: response.data?.message ?? 'Gagal mengambil profile',
+        shouldAutoLogout: response.shouldAutoLogout,
+      };
     }
-    return response.data;
+    return { kind: 'success' as const, data: response.data };
   } catch (error) {
     console.error('Error fetching user profile:', error);
-    return null;
+    return { kind: 'error' as const, status: 500, code: null, message: 'Internal error', shouldAutoLogout: false };
   }
 }

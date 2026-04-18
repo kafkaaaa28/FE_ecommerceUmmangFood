@@ -17,6 +17,8 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import type { OrderStatus, UserProfile } from '../../types';
 import { formatCurrencyID, formatDateID } from '@/lib/utils/format';
 import CardInformation from '..//card/CardInformation';
+import AddressForm from '@/features/account/address/form/Address.form';
+import { AddressList } from '@/features/account/address/components/AddressList';
 
 function getStatusBadge(status: OrderStatus) {
   const config = {
@@ -262,49 +264,11 @@ export function ProfileTabs({ profile }: { profile: UserProfile }) {
               <CardTitle>Alamat Tersimpan</CardTitle>
               <CardDescription>Kelola alamat pengiriman Anda</CardDescription>
             </div>
-            <Button size="sm">
-              <Plus className="mr-2 h-4 w-4" />
-              Tambah Alamat
-            </Button>
+            <AddressForm />
           </CardHeader>
 
           <CardContent className="space-y-4">
-            {profile?.addresses?.map((address) => (
-              <article key={address.id} className="rounded-lg border p-4">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex gap-3">
-                    <div className="mt-1">{address.label.toLowerCase().includes('kantor') ? <Briefcase className="h-5 w-5 text-muted-foreground" /> : <Home className="h-5 w-5 text-muted-foreground" />}</div>
-
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="font-medium">{address.label}</p>
-                        {address.isDefault ? <Badge variant="secondary">Utama</Badge> : null}
-                      </div>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {address.recipientName} • {address.phone}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{address.addressLine}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {address.city}, {address.province} {address.postalCode}
-                      </p>
-                    </div>
-                  </div>
-
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button variant="ghost" size="icon">
-                        <SettingsIcon className="h-4 w-4" />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem>Edit</DropdownMenuItem>
-                      <DropdownMenuItem>Jadikan utama</DropdownMenuItem>
-                      <DropdownMenuItem className="text-destructive">Hapus</DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </div>
-              </article>
-            ))}
+            <AddressList />
           </CardContent>
         </Card>
 

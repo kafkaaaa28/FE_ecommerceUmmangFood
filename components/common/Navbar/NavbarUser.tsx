@@ -41,7 +41,7 @@ export const NavbarUser = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative rounded-full p-0">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={'https://github.com/shadcn.png'} />
+            <AvatarImage src={user?.image ?? ''} />
             <AvatarFallback>{user?.name?.slice(0, 2).toUpperCase() ?? 'U'}</AvatarFallback>
           </Avatar>
         </Button>

@@ -2,10 +2,9 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { UserProfile } from '../../types';
 import { PhoneVerificationSection } from '../section/PhoneVerificationSection';
-
+import { formatDateID } from '@/lib/utils/format';
 const CardInformation = ({ profile }: { profile: UserProfile }) => {
   return (
     <Card>
@@ -16,18 +15,20 @@ const CardInformation = ({ profile }: { profile: UserProfile }) => {
       <CardContent className="space-y-4">
         <div className="grid gap-4 md:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="name">Nama Lengkap</Label>
-            <Input id="name" defaultValue={profile.name ?? ''} placeholder="Masukkan nama lengkap" />
-            <p className="text-xs text-muted-foreground">Opsional</p>
+            <Label htmlFor="name">Nama</Label>
+            <Input id="name" type="text" value={profile.name ? profile.name : 'Tidak Tersedia'} disabled className="text-black" />
           </div>
-
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" defaultValue={profile.email} disabled className="bg-muted/50" />
+            <Input id="email" type="email" defaultValue={profile.email} disabled className="text-black" />
             <p className="text-xs text-muted-foreground">Email tidak dapat diubah</p>
           </div>
-
-          <PhoneVerificationSection Dataphone={profile.phone ?? ''} />
+          <PhoneVerificationSection
+            Dataphone={{
+              phone: profile.phone ?? '',
+              phoneVerifiedAt: profile.phoneVerifiedAt ?? null,
+            }}
+          />
           <div className="space-y-2">
             <Label>Status Akun</Label>
             <div className="flex items-center gap-2">
@@ -48,45 +49,17 @@ const CardInformation = ({ profile }: { profile: UserProfile }) => {
           </div>
         </div>
 
-        {/* Informasi Tambahan */}
         <div className="grid gap-4 md:grid-cols-2 pt-2">
-          {/* Tanggal Bergabung */}
           <div className="space-y-1">
             <Label className="text-muted-foreground">Tanggal Bergabung</Label>
-            <p className="text-sm">
-              {new Date(profile.createdAt).toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-              })}
-            </p>
+
+            <p className="text-sm">{formatDateID(profile.createdAt)}</p>
           </div>
 
-          {/* Terakhir Diperbarui */}
           <div className="space-y-1">
             <Label className="text-muted-foreground">Terakhir Diperbarui</Label>
-            <p className="text-sm">
-              {new Date(profile.updatedAt).toLocaleDateString('id-ID', {
-                day: 'numeric',
-                month: 'long',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-            </p>
+            <p className="text-sm">{formatDateID(profile.updatedAt)}</p>
           </div>
-        </div>
-
-        {/* Tombol Aksi */}
-        <div className="flex gap-3 pt-2">
-          <Button variant={'red'} type="submit">
-            Simpan Perubahan
-          </Button>
-          {!profile.phoneVerifiedAt && profile.phone && (
-            <Button variant="outline" type="button">
-              Verifikasi Nomor Telepon
-            </Button>
-          )}
         </div>
       </CardContent>
     </Card>
