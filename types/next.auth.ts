@@ -1,43 +1,34 @@
-import NextAuth from 'next-auth';
-import { JWT } from 'next-auth/jwt';
+import type { DefaultSession } from 'next-auth';
+import type { DefaultUser } from '@auth/core/types';
+import type { AppUser, SessionError } from '@/auth/auth.types';
 
 declare module 'next-auth' {
-  interface User {
+  interface User extends DefaultUser {
     id: string;
     email: string;
-    name: string;
+    name: string | null;
     role: string;
     image: string | null;
-    accessToken: string;
-    refreshToken: string;
-    accessTokenExpiresAt: number;
+    accessToken?: string;
+    refreshToken?: string;
+    accessTokenExpiresAt?: number;
+    refreshTokenExpiresAt?: number;
   }
 
   interface Session {
-    user: {
-      id: string;
-      email: string;
-      name: string;
-      role: string;
-      image: string | null;
-    };
+    user?: AppUser & DefaultSession['user'];
     accessToken?: string;
-    error?: string;
+    error?: SessionError;
   }
 }
 
 declare module 'next-auth/jwt' {
   interface JWT {
-    user?: {
-      id: string;
-      email: string;
-      name: string;
-      role: string;
-      image: string | null;
-    };
+    user?: AppUser;
     accessToken?: string;
     refreshToken?: string;
     accessTokenExpiresAt?: number;
-    error?: string;
+    refreshTokenExpiresAt?: number;
+    error?: SessionError;
   }
 }

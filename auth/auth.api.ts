@@ -1,14 +1,24 @@
 import type { AppToken } from './auth.types';
+import { clearAuthToken } from './auth.utils';
+
+type RefreshResponse = {
+  data?: {
+    user?: AppToken['user'];
+    accessToken?: string;
+    refreshToken?: string;
+    accessTokenExpiresInSeconds?: number;
+    refreshTokenExpiresInSeconds?: number;
+  };
+  user?: AppToken['user'];
+  accessToken?: string;
+  refreshToken?: string;
+  accessTokenExpiresInSeconds?: number;
+  refreshTokenExpiresInSeconds?: number;
+};
 
 export async function refreshAccessToken(token: AppToken): Promise<AppToken> {
   if (!token.refreshToken) {
-    return {
-      ...token,
-      user: undefined,
-      accessToken: undefined,
-      refreshToken: undefined,
-      error: 'SessionExpired',
-    };
+    return clearAuthToken(token, 'SessionExpired');
   }
 
   try {
@@ -29,13 +39,7 @@ export async function refreshAccessToken(token: AppToken): Promise<AppToken> {
       console.error('Refresh failed:', response.status, text);
 
       if (response.status === 401) {
-        return {
-          ...token,
-          user: undefined,
-          accessToken: undefined,
-          refreshToken: undefined,
-          error: 'SessionExpired',
-        };
+        return clearAuthToken(token, 'SessionExpired');
       }
 
       return {
@@ -45,9 +49,9 @@ export async function refreshAccessToken(token: AppToken): Promise<AppToken> {
       };
     }
 
-    let result: any;
+    let result: RefreshResponse;
     try {
-      result = JSON.parse(text);
+      result = JSON.parse(text) as RefreshResponse;
     } catch {
       console.error('Invalid refresh response JSON:', text);
       return {
@@ -59,7 +63,7 @@ export async function refreshAccessToken(token: AppToken): Promise<AppToken> {
 
     const data = result.data ?? result;
 
-    if (!data?.accessToken) {
+    if (!data?.accessToken || !data.accessTokenExpiresInSeconds) {
       console.error('Invalid refresh payload:', result);
       return {
         ...token,
@@ -91,13 +95,7 @@ const refreshQueue = new Map<string, Promise<AppToken>>();
 
 export async function refreshAccessTokenOnce(token: AppToken): Promise<AppToken> {
   if (!token.refreshToken) {
-    return {
-      ...token,
-      user: undefined,
-      accessToken: undefined,
-      refreshToken: undefined,
-      error: 'SessionExpired',
-    };
+    return clearAuthToken(token, 'SessionExpired');
   }
 
   const key = token.user?.id ?? token.refreshToken;

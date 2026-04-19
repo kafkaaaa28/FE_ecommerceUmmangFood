@@ -1,13 +1,12 @@
 'use client';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { FcGoogle } from 'react-icons/fc';
 import { LoginForm } from './LoginForm';
 import { useLoginEmailController } from '../controllers/useLoginEmailController';
-import { Link } from 'lucide-react';
 import Image from 'next/image';
+import { LoadingButton } from '@/components/common/ButtonLoading';
 export function CardLogin() {
-  const { form, submit, Controller } = useLoginEmailController();
+  const { form, submit, submitGoogle, googleError, isGoogleSubmitting, Controller } = useLoginEmailController();
   const { errors, isSubmitting } = form.formState;
   return (
     <Card className="w-full h-full flex flex-col max-w-sm backdrop-blur bg-white shadow-xl border-1">
@@ -22,16 +21,18 @@ export function CardLogin() {
       </CardContent>
 
       <CardFooter className="flex flex-col gap-3">
+        {googleError && <p className="w-full text-sm text-red-500 text-center">{googleError}</p>}
+
         <div className="flex items-center w-full gap-3">
           <div className="flex-1 h-px bg-muted" />
           <span className="text-sm text-muted-foreground">Atau</span>
           <div className="flex-1 h-px bg-muted" />
         </div>
 
-        <Button variant="outline" className="w-full flex items-center gap-2">
+        <LoadingButton type="button" variant="outline" className="w-full flex items-center gap-2" isLoading={isGoogleSubmitting} onClick={submitGoogle}>
           <FcGoogle size={18} />
-          Google
-        </Button>
+          {isGoogleSubmitting ? 'Mengalihkan...' : 'Lanjutkan dengan Google'}
+        </LoadingButton>
       </CardFooter>
     </Card>
   );

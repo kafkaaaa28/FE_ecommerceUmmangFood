@@ -35,6 +35,7 @@ export const CreateAddressController = () => {
         setOpen(false);
       },
     });
+    form.reset();
   };
   return {
     form,

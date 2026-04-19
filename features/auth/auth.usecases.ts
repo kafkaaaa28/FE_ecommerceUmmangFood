@@ -1,3 +1,4 @@
+import { ok } from 'assert';
 import { requestOtpApi, Logout } from './api/api.client';
 import { signIn, signOut } from 'next-auth/react';
 
@@ -10,20 +11,28 @@ export async function loginWithOtp(email: string, otp: string, callbackUrl?: str
     email,
     otp,
     redirect: false,
-    callbackUrl,
+    redirectTo: callbackUrl,
   });
 
   return res;
 }
 
-export async function logoutCurrent() {
-  let backendError: Error | null = null;
+export async function loginWithGoogle(callbackUrl?: string) {
+  await signIn('google', {
+    redirectTo: callbackUrl ?? '/',
+  });
+}
 
-  try {
-    await Logout();
-  } catch (error) {
-    console.log(error);
-    backendError = error instanceof Error ? error : new Error('Failed to logout');
+export async function logoutCurrent(token?: string) {
+  const res = await Logout(token);
+  console.log(res, `Logout response from backend`);
+
+  if (!res.ok) {
+    throw {
+      status: res.status,
+      code: res.code,
+      message: res.message,
+    };
   }
 
   const result = await signOut({
@@ -32,8 +41,7 @@ export async function logoutCurrent() {
   });
 
   return {
-    ok: !backendError,
-    error: backendError,
+    ok: res.ok,
     url: result?.url || '/',
   };
 }

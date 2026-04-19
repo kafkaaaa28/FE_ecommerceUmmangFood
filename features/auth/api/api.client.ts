@@ -18,10 +18,10 @@ export async function requestOtpApi(email: string) {
   return res.data;
 }
 
-export async function Logout() {
-  const res = await apiFetch('/api/auth/logout', {
+export async function Logout(token?: string) {
+  const res = await apiFetch('/auth/logout', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    token,
   });
   if (!res.ok) {
     throw {
