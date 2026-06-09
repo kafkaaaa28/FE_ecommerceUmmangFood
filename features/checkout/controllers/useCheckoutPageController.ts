@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useQueries } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { useGetAddresses } from '@/features/account/address/hooks/use-address';
@@ -14,13 +14,20 @@ import { useCalculateShippingCost } from '@/features/shipping/hooks/use-shipping
 import { buildCheckoutShippingWeight, flattenShippingOptions, getDefaultShippingOptionKey } from '@/features/shipping/lib/shipping.helpers';
 import type { ShippingCalculationResponse } from '@/features/shipping/types/shipping.types';
 import { formatCurrencyID, formatWeightGram } from '@/lib/utils/format';
-import { buildCheckoutProductMap, buildCheckoutSummary, readStoredCheckoutItems, resolveCheckoutItem, resolveSelectedAddressId } from '../lib/checkout.helpers';
+import { buildCheckoutProductMap, buildCheckoutSummary, clearStoredCheckoutItems, readStoredCheckoutItems, resolveCheckoutItem, resolveSelectedAddressId } from '../lib/checkout.helpers';
 import type { StoredCheckoutItem } from '../types/checkout.types';
+import { ApiCreateOrder, ApiCreateSnapToken } from '@/features/order/api/api.client';
 
 export function useCheckoutPageController() {
+  const [hydrated, setHydrated] = useState(false);
   const { isAuthenticated, isLoading: isSessionLoading } = useAuthSession();
-  const [storedItems] = useState<StoredCheckoutItem[]>(() => readStoredCheckoutItems());
+  const [storedItems, setStoredItems] = useState<StoredCheckoutItem[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState('');
+
+  useEffect(() => {
+    setHydrated(true);
+    setStoredItems(readStoredCheckoutItems());
+  }, []);
   const [buyerNote, setBuyerNote] = useState('');
   const [selectedCourier, setSelectedCourier] = useState('ninja');
   const [shippingQuote, setShippingQuote] = useState<ShippingCalculationResponse | null>(null);
@@ -111,7 +118,9 @@ export function useCheckoutPageController() {
     }
   };
 
-  const handlePlaceOrder = () => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handlePlaceOrder = async () => {
     if (!isAuthenticated) {
       toast.error('Silakan login untuk melanjutkan checkout');
       return;
@@ -137,9 +146,32 @@ export function useCheckoutPageController() {
       return;
     }
 
-    toast.message('Ringkasan checkout sudah siap', {
-      description: 'Integrasi pembuatan pesanan dan pembayaran belum tersedia di backend.',
-    });
+    setIsSubmitting(true);
+
+    try {
+      const order = await ApiCreateOrder({
+        items: checkoutItems.map((item) => ({
+          variantId: item.variantId,
+          quantity: item.quantity,
+        })),
+        addressId: selectedAddress.id,
+        courierCode: selectedShippingOption.courierCode,
+        serviceCode: selectedShippingOption.serviceCode,
+        serviceName: selectedShippingOption.serviceName,
+        shippingFee: selectedShippingOption.price,
+        shippingEtd: selectedShippingOption.estimated ?? '',
+        notes: buyerNote || undefined,
+      });
+
+      const snapResult = await ApiCreateSnapToken(order.id);
+      clearStoredCheckoutItems();
+
+      window.location.href = snapResult.checkoutUrl;
+    } catch (error: any) {
+      toast.error(error.message || 'Gagal memproses pesanan');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return {
@@ -188,6 +220,7 @@ export function useCheckoutPageController() {
       selectedAddress,
       buyerNote,
       canProceed,
+      isSubmitting,
     },
     onPlaceOrder: handlePlaceOrder,
   };
