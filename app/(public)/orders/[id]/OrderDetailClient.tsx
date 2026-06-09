@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGetOrder } from '@/features/order/hooks/use-order';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-
 import { formatCurrencyID } from '@/lib/utils/format';
 import Image from 'next/image';
 import { ArrowLeft, Clock, Loader2, Package } from 'lucide-react';
@@ -35,13 +34,16 @@ const STATUS_LABEL: Record<string, string> = {
 export default function OrderDetailClient({ orderId }: { orderId: string }) {
   const router = useRouter();
   const { data: order, isLoading } = useGetOrder(orderId);
+  const hasTriggeredPay = useRef(false);
 
   useEffect(() => {
+    if (hasTriggeredPay.current) return;
     if (order?.payment?.snapToken && order.status === 'PENDING_PAYMENT') {
       const snapScript = document.getElementById('midtrans-snap');
       const snapWindow = window as SnapWindow;
       if (snapScript && snapWindow.snap) {
         snapWindow.snap.pay(order.payment.snapToken);
+        hasTriggeredPay.current = true;
       }
     }
   }, [order]);

@@ -19,7 +19,7 @@ export async function ApiGetSellerOrder(orderId: string): Promise<Order> {
 }
 
 export async function ApiUpdateOrderStatus(orderId: string, status: string): Promise<Order> {
-  return apiFetchClientData<Order>(`/api/seller/orders/${orderId}/status`, {
+  return apiFetchClientData<Order>(`/api/seller/orders/${orderId}`, {
     method: 'PATCH',
     body: JSON.stringify({ status }),
   });
