@@ -14,10 +14,11 @@ type CheckoutSummaryCardProps = {
   selectedAddress: AddressListItem | null;
   buyerNote: string;
   canProceed: boolean;
+  isSubmitting?: boolean;
   onPlaceOrder: () => void;
 };
 
-export function CheckoutSummaryCard({ totalItems, subtotalLabel, shippingCostLabel, shippingServiceLabel, totalWeightLabel, grandTotalLabel, selectedAddress, buyerNote, canProceed, onPlaceOrder }: CheckoutSummaryCardProps) {
+export function CheckoutSummaryCard({ totalItems, subtotalLabel, shippingCostLabel, shippingServiceLabel, totalWeightLabel, grandTotalLabel, selectedAddress, buyerNote, canProceed, isSubmitting, onPlaceOrder }: CheckoutSummaryCardProps) {
   return (
     <Card className="lg:sticky lg:top-24">
       <CardHeader>
@@ -79,8 +80,8 @@ export function CheckoutSummaryCard({ totalItems, subtotalLabel, shippingCostLab
           <span className="text-xl font-semibold text-foreground">{grandTotalLabel}</span>
         </div>
 
-        <Button className="w-full" disabled={!canProceed} onClick={onPlaceOrder} variant="red">
-          Lanjutkan Checkout
+        <Button className="w-full" disabled={!canProceed || isSubmitting} onClick={onPlaceOrder} variant="red">
+          {isSubmitting ? 'Memproses...' : 'Lanjutkan Checkout'}
         </Button>
       </CardContent>
     </Card>
