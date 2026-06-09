@@ -5,8 +5,12 @@ if (!apiUrl) {
 import { headers } from 'next/headers';
 import { getToken } from 'next-auth/jwt';
 type NextAuthRequest = NonNullable<Parameters<typeof getToken>[0]>['req'];
+const API_PREFIX = '/api';
+
 export async function apiFetchwithAuth(path: string, init?: RequestInit) {
   const requestHeaders = new Headers(init?.headers);
+
+  const fullPath = path.startsWith('/') ? `${API_PREFIX}${path}` : `${API_PREFIX}/${path}`;
 
   const token = await getToken({
     req: {
@@ -35,7 +39,7 @@ export async function apiFetchwithAuth(path: string, init?: RequestInit) {
     requestHeaders.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${apiUrl}${path}`, {
+  const response = await fetch(`${apiUrl}${fullPath}`, {
     ...init,
     headers: requestHeaders,
     cache: 'no-store',
@@ -63,13 +67,16 @@ export async function apiFetchwithAuth(path: string, init?: RequestInit) {
 
 export async function apiFetchPublic(path: string, init?: RequestInit) {
   const requestHeaders = new Headers(init?.headers);
+
+  const fullPath = path.startsWith('/') ? `${API_PREFIX}${path}` : `${API_PREFIX}/${path}`;
+
   const isFormData = init?.body instanceof FormData;
 
   if (!isFormData && !requestHeaders.has('Content-Type')) {
     requestHeaders.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(`${apiUrl}${path}`, {
+  const response = await fetch(`${apiUrl}${fullPath}`, {
     ...init,
     headers: requestHeaders,
     cache: 'no-store',
