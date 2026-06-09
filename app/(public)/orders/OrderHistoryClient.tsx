@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useGetMyOrders } from '@/features/order/hooks/use-order';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -78,27 +79,29 @@ export default function OrderHistoryClient() {
       ) : (
         <div className="space-y-4">
           {data?.orders.map((order) => (
-            <Card key={order.id}>
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle className="text-base">{order.code}</CardTitle>
-                  <p className="text-sm text-muted-foreground">
-                    {new Date(order.createdAt).toLocaleDateString('id-ID', {
-                      year: 'numeric', month: 'long', day: 'numeric',
-                    })}
-                  </p>
-                </div>
-                <Badge className={STATUS_BADGE[order.status] ?? ''}>
-                  {STATUS_LABEL[order.status] ?? order.status}
-                </Badge>
-              </CardHeader>
-              <CardContent className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">
-                  {order._count.items} item
-                </span>
-                <span className="font-semibold">{formatCurrencyID(Number(order.total))}</span>
-              </CardContent>
-            </Card>
+            <Link key={order.id} href={`/orders/${order.id}`}>
+              <Card className="cursor-pointer transition-colors hover:bg-muted/50">
+                <CardHeader className="flex flex-row items-center justify-between">
+                  <div>
+                    <CardTitle className="text-base">{order.code}</CardTitle>
+                    <p className="text-sm text-muted-foreground">
+                      {new Date(order.createdAt).toLocaleDateString('id-ID', {
+                        year: 'numeric', month: 'long', day: 'numeric',
+                      })}
+                    </p>
+                  </div>
+                  <Badge className={STATUS_BADGE[order.status] ?? ''}>
+                    {STATUS_LABEL[order.status] ?? order.status}
+                  </Badge>
+                </CardHeader>
+                <CardContent className="flex items-center justify-between">
+                  <span className="text-sm text-muted-foreground">
+                    {order._count.items} item
+                  </span>
+                  <span className="font-semibold">{formatCurrencyID(Number(order.total))}</span>
+                </CardContent>
+              </Card>
+            </Link>
           ))}
 
           {data && data.totalPages > 1 && (

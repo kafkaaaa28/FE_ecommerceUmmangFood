@@ -14,9 +14,10 @@ export type OrderItem = {
 export type PaymentInfo = {
   snapToken: string | null;
   checkoutUrl: string | null;
+  status: string | null;
 };
 
-export type Order = {
+export type OrderDetail = {
   id: string;
   code: string;
   status: OrderStatus;
@@ -25,9 +26,23 @@ export type Order = {
   total: number;
   expiresAt: string | null;
   createdAt: string;
+  paidAt: string | null;
+  namaPenerima: string;
+  phone: string;
+  jalan: string;
+  kota: string | null;
+  provinsi: string | null;
+  kodePos: string | null;
+  shipCourierCode: string | null;
+  shipServiceCode: string | null;
+  shipEtd: string | null;
+  notes: string | null;
+  buyer: { id: string; name: string | null; email: string } | null;
   items: OrderItem[];
   payment: PaymentInfo | null;
 };
+
+export type Order = OrderDetail;
 
 export type CreateOrderInput = {
   items: Array<{ variantId: string; quantity: number }>;

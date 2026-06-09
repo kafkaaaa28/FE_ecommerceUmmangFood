@@ -8,8 +8,10 @@ export async function GET(req: NextRequest) {
     const query = new URLSearchParams();
     const status = searchParams.get('status');
     const page = searchParams.get('page');
+    const search = searchParams.get('search');
     if (status) query.set('status', status);
     if (page) query.set('page', page);
+    if (search) query.set('search', search);
     const queryString = query.toString();
     const result = await apiFetchwithAuth(`/seller/orders${queryString ? `?${queryString}` : ''}`, {
       method: 'GET',

@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useGetOrder } from '@/features/order/hooks/use-order';
 import { Button } from '@/components/ui/button';
@@ -10,15 +9,6 @@ import { CheckCircle, XCircle, Clock, Loader2 } from 'lucide-react';
 export default function PaymentCallbackClient({ orderId, status }: { orderId: string; status: string }) {
   const router = useRouter();
   const { data: order, isLoading } = useGetOrder(orderId);
-
-  useEffect(() => {
-    if (order?.payment?.snapToken && status === 'finish') {
-      const snapScript = document.getElementById('midtrans-snap');
-      if (snapScript && (window as any).snap) {
-        (window as any).snap.pay(order.payment.snapToken);
-      }
-    }
-  }, [order, status]);
 
   if (isLoading) {
     return (
@@ -41,8 +31,8 @@ export default function PaymentCallbackClient({ orderId, status }: { orderId: st
               Pesanan {order?.code} sedang diproses.
             </p>
             <div className="flex justify-center gap-3">
-              <Button variant="red" onClick={() => router.push('/orders')}>
-                Lihat Pesanan
+              <Button variant="red" onClick={() => router.push(`/orders/${orderId}`)}>
+                Lihat Detail Pesanan
               </Button>
               <Button variant="outline" onClick={() => router.push('/')}>
                 Kembali Beranda
@@ -66,8 +56,8 @@ export default function PaymentCallbackClient({ orderId, status }: { orderId: st
             <p className="text-muted-foreground">
               Pembayaran untuk {order?.code} dibatalkan.
             </p>
-            <Button variant="red" onClick={() => router.push('/orders')}>
-              Coba Lagi
+            <Button variant="red" onClick={() => router.push(`/orders/${orderId}`)}>
+              Bayar Ulang
             </Button>
           </CardContent>
         </Card>
@@ -86,7 +76,7 @@ export default function PaymentCallbackClient({ orderId, status }: { orderId: st
           <p className="text-muted-foreground">
             Status pembayaran untuk {order?.code} belum diketahui.
           </p>
-          <Button variant="red" onClick={() => router.push(`/orders`)}>
+          <Button variant="red" onClick={() => router.push(`/orders/${orderId}`)}>
             Cek Pesanan
           </Button>
         </CardContent>

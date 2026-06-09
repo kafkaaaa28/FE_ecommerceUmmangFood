@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useGetSellerOrders } from '@/features/order/seller/hooks/use-seller-orders';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -39,8 +40,9 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function SellerOrdersClient() {
   const [statusFilter, setStatusFilter] = useState('');
+  const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
-  const { data, isLoading } = useGetSellerOrders({ status: statusFilter || undefined, page });
+  const { data, isLoading } = useGetSellerOrders({ status: statusFilter || undefined, page, search: search || undefined });
 
   return (
     <main className="min-h-screen bg-[#F6F6F8] py-8">
@@ -68,7 +70,7 @@ export default function SellerOrdersClient() {
           </div>
           <div className="relative w-full max-w-xs">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input placeholder="Cari pesanan..." className="pl-9" />
+            <Input placeholder="Cari pesanan..." className="pl-9" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
           </div>
         </div>
 
@@ -90,27 +92,29 @@ export default function SellerOrdersClient() {
         ) : (
           <div className="space-y-4">
             {data?.orders.map((order) => (
-              <Card key={order.id} className="border-[#E8D8DE]">
-                <CardHeader className="flex flex-row items-center justify-between">
-                  <div>
-                    <CardTitle className="text-base text-[#31111A]">{order.code}</CardTitle>
-                    <p className="text-xs text-[#6B4C55]">
-                      {new Date(order.createdAt).toLocaleDateString('id-ID', {
-                        year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit',
-                      })}
-                    </p>
-                  </div>
-                  <Badge className={STATUS_BADGE[order.status] ?? ''}>
-                    {STATUS_LABEL[order.status] ?? order.status}
-                  </Badge>
-                </CardHeader>
-                <CardContent className="flex items-center justify-between">
-                  <span className="text-sm text-[#6B4C55]">
-                    {order._count.items} item
-                  </span>
-                  <span className="font-semibold text-[#31111A]">{formatCurrencyID(Number(order.total))}</span>
-                </CardContent>
-              </Card>
+              <Link key={order.id} href={`/seller/orders/${order.id}`}>
+                <Card className="border-[#E8D8DE] cursor-pointer transition-colors hover:bg-[#F5EAF0]/50">
+                  <CardHeader className="flex flex-row items-center justify-between">
+                    <div>
+                      <CardTitle className="text-base text-[#31111A]">{order.code}</CardTitle>
+                      <p className="text-xs text-[#6B4C55]">
+                        {new Date(order.createdAt).toLocaleDateString('id-ID', {
+                          year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit',
+                        })}
+                      </p>
+                    </div>
+                    <Badge className={STATUS_BADGE[order.status] ?? ''}>
+                      {STATUS_LABEL[order.status] ?? order.status}
+                    </Badge>
+                  </CardHeader>
+                  <CardContent className="flex items-center justify-between">
+                    <span className="text-sm text-[#6B4C55]">
+                      {order._count.items} item
+                    </span>
+                    <span className="font-semibold text-[#31111A]">{formatCurrencyID(Number(order.total))}</span>
+                  </CardContent>
+                </Card>
+              </Link>
             ))}
 
             {data && data.totalPages > 1 && (
