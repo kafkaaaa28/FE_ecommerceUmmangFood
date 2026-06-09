@@ -4,6 +4,12 @@ import type { ResolvedCheckoutItem, StoredCheckoutItem } from '../types/checkout
 
 export const CHECKOUT_STORAGE_KEY = 'checkout-items';
 
+export function clearStoredCheckoutItems() {
+  if (typeof window !== 'undefined') {
+    window.sessionStorage.removeItem(CHECKOUT_STORAGE_KEY);
+  }
+}
+
 export function readStoredCheckoutItems() {
   if (typeof window === 'undefined') {
     return [];
