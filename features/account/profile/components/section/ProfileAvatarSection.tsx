@@ -29,24 +29,23 @@ export function ProfileAvatarSection({ name, image }: Props) {
 
     setIsUploading(true);
 
+    const uploadPromise = uploadProfileUser(file);
+
+    toast.promise(uploadPromise, {
+      loading: 'Mengupload foto profil...',
+      success: () => 'Foto profil berhasil diperbarui',
+      error: (err) => err.message || 'Gagal upload avatar',
+    });
+
     try {
-      const result = await uploadProfileUser(file);
-
-      if (result?.status && result?.message) {
-        toast.error(result.message, { position: 'top-center' });
-        return;
-      }
-
-      toast.success('Foto profil berhasil diperbarui', { position: 'top-center' });
-      router.refresh();
+      await uploadPromise;
     } catch {
-      toast.error('Gagal upload avatar', { position: 'top-center' });
+      // sudah di-handle oleh toast
     } finally {
       setIsUploading(false);
       event.target.value = '';
     }
   };
-
   return (
     <div className="relative -mt-10">
       <Avatar className="h-24 w-24 border-4 border-background shadow-lg md:h-28 md:w-28">

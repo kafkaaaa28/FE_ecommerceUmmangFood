@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { apiFetchwithAuth } from '@/lib/utils/api/express.server';
+import { NextRequest } from 'next/server';
+import { apiFetchwithAuth } from '@/lib/api/express.server';
+import { toRouteError, toRouteResponse } from '@/lib/api/route-response';
 
 export async function PATCH(req: NextRequest) {
   try {
@@ -10,12 +11,9 @@ export async function PATCH(req: NextRequest) {
       body: formData,
     });
 
-    return NextResponse.json(result.data, {
-      status: result.status ?? 200,
-    });
+    return toRouteResponse(result);
   } catch (error) {
     console.error('PATCH /user/image error:', error);
-
-    return NextResponse.json({ ok: false, message: 'Internal server error' }, { status: 500 });
+    return toRouteError('Internal server error');
   }
 }

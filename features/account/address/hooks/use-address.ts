@@ -1,12 +1,10 @@
-// features/account/address/hooks/use-address.ts
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useSession } from 'next-auth/react';
 import { toast } from 'sonner';
 import { ApiCreateAddress, deleteAddress, getAddresses, searchDestinations, updateAddress } from '@/features/account/address/api/api.client';
 import type { CreateAddressSchema, UpdateAddressSchema } from '../schema/address.schema';
 
-type DestinationItem = {
+export type DestinationItem = {
   id: string;
   name: string;
   district: string;
@@ -37,14 +35,15 @@ export const useAddress = () => {
   return { destinations, fetchDestinations };
 };
 
-export const useGetAddresses = () => {
-  const { data: session } = useSession();
-  const token = session?.accessToken;
+type AddressQueryOptions = {
+  enabled?: boolean;
+};
 
+export const useGetAddresses = (options?: AddressQueryOptions) => {
   return useQuery({
     queryKey: addressKeys.all,
-    queryFn: () => getAddresses(token!),
-    enabled: Boolean(token),
+    queryFn: () => getAddresses(),
+    enabled: options?.enabled ?? true,
     refetchOnWindowFocus: false,
   });
 };
@@ -66,11 +65,9 @@ export const useCreateAddress = () => {
 
 export const useUpdateAddress = () => {
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
-  const token = session?.accessToken;
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: UpdateAddressSchema }) => updateAddress(id, data, token!),
+    mutationFn: ({ id, data }: { id: string; data: UpdateAddressSchema }) => updateAddress(id, data),
     onSuccess: () => {
       toast.success('Alamat berhasil diperbarui!', { position: 'top-right' });
       queryClient.invalidateQueries({ queryKey: addressKeys.all });
@@ -83,11 +80,9 @@ export const useUpdateAddress = () => {
 
 export const useDeleteAddress = () => {
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
-  const token = session?.accessToken;
 
   return useMutation({
-    mutationFn: (id: string) => deleteAddress(id, token!),
+    mutationFn: (id: string) => deleteAddress(id),
     onSuccess: () => {
       toast.success('Alamat berhasil dihapus!', { position: 'top-right' });
       queryClient.invalidateQueries({ queryKey: addressKeys.all });

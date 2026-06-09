@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Frontend Guide
+
+Gunakan panduan struktur di [docs/frontend-structure.md](docs/frontend-structure.md) saat menambah atau merapikan feature frontend.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

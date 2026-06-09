@@ -32,7 +32,6 @@ export async function refreshAccessToken(token: AppToken): Promise<AppToken> {
       }),
       cache: 'no-store',
     });
-
     const text = await response.text();
 
     if (!response.ok) {

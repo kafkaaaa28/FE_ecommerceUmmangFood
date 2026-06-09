@@ -1,8 +1,5 @@
 import type { Metadata } from 'next';
 import { getUserProfile } from '@/features/account/profile/api/api';
-import { ProfileHeader } from '@/features/account/profile/components/Profile/ProfileHeader';
-import { ProfileSidebar } from '@/features/account/profile/components/Profile/ProfileSidebar';
-import { ProfileTabs } from '@/features/account/profile/components/Profile/ProfileTabs';
 import { ProfileNotLogin } from '@/features/account/profile/components/Profile/ProfileNotLogin';
 import DialogLogout from '@/components/common/Dialog/DilaogLogout';
 import { ProfileContentClient } from '@/features/account/profile/components/Profile/ProfileContentClient';
@@ -24,7 +21,7 @@ export default async function ProfilePage() {
   return (
     <main className="min-h-screen pb-10 pt-6">
       <div className="container mx-auto max-w-7xl px-4">
-        <ProfileContentClient profile={profile.data.data} />
+        <ProfileContentClient profile={profile.data} />
       </div>
     </main>
   );

@@ -1,4 +1,3 @@
-// features/account/address/components/AddressList.tsx
 'use client';
 
 import { useState } from 'react';

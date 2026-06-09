@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ProfileHeader } from './ProfileHeader';
 import { ProfileSidebar } from './ProfileSidebar';
 import { ProfileTabs } from './ProfileTabs';
@@ -8,6 +8,10 @@ import type { UserProfile } from '../../types';
 
 export function ProfileContentClient({ profile: initialProfile }: { profile: UserProfile }) {
   const [profile, setProfile] = useState(initialProfile);
+
+  useEffect(() => {
+    setProfile(initialProfile);
+  }, [initialProfile]);
 
   return (
     <div className="flex flex-col gap-10 lg:flex-row">

@@ -19,17 +19,16 @@ export const UpdateProfileUserController = ({ profile, onSuccess }: Props) => {
   });
 
   const submit = form.handleSubmit(async ({ name }) => {
-    const result = await updateProfile(name);
-
-    if (!result?.ok) {
+    try {
+      await updateProfile(name);
+      onSuccess?.(name);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Gagal Update Profile';
       form.setError('name', {
         type: 'server',
-        message: result?.data?.message ?? result?.message ?? 'Gagal Update Profile',
+        message,
       });
-      return;
     }
-
-    onSuccess?.(name);
   });
 
   return { submit, form, submitting: form.formState.isSubmitting };

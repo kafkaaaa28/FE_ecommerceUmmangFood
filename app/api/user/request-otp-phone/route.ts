@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { apiFetchwithAuth } from '@/lib/utils/api/express.server';
+import { NextRequest } from 'next/server';
+import { apiFetchwithAuth } from '@/lib/api/express.server';
+import { toRouteError, toRouteResponse } from '@/lib/api/route-response';
 
 export async function POST(req: NextRequest) {
   try {
@@ -10,10 +11,10 @@ export async function POST(req: NextRequest) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
-    return NextResponse.json(result);
+    return toRouteResponse(result);
   } catch (error) {
     console.error('POST /user/requestOtp-phone error:', error);
 
-    return NextResponse.json({ message: 'Internal server error' }, { status: 500 });
+    return toRouteError('Internal server error');
   }
 }

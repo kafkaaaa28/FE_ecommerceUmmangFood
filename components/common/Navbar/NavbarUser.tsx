@@ -4,28 +4,25 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { toast } from 'sonner';
-import { LogOut, User, Package, Truck, Settings, LogIn } from 'lucide-react';
-import { useSession } from 'next-auth/react';
-import { logoutCurrent } from '@/features/auth/auth.usecases';
-import { useRouter } from 'next/navigation';
-import { useLogout } from '@/features/auth/hooks/use.logout';
-export const NavbarUser = () => {
-  const { data: session, status } = useSession();
-  const user = session?.user;
-  const { handleLogout, isLoading } = useLogout();
-  const router = useRouter();
-  if (status === 'loading') {
+import { LogIn } from 'lucide-react';
+import type { NavbarUserViewModel } from './navbar.types';
+
+type NavbarUserProps = {
+  user: NavbarUserViewModel;
+};
+
+export const NavbarUser = ({ user }: NavbarUserProps) => {
+  if (user.state === 'loading') {
     return (
       <Button variant="ghost" className="relative rounded-full p-0" disabled>
         <Avatar className="h-8 w-8">
-          <AvatarFallback>...</AvatarFallback>
+          <AvatarFallback></AvatarFallback>
         </Avatar>
       </Button>
     );
   }
 
-  if (status === 'unauthenticated') {
+  if (user.state === 'guest') {
     return (
       <Link href="/login">
         <Button variant="red">
@@ -36,56 +33,38 @@ export const NavbarUser = () => {
     );
   }
 
+  const { displayImage, displayName, navItems } = user;
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="relative rounded-full p-0">
           <Avatar className="h-8 w-8">
-            <AvatarImage src={user?.image ?? ''} />
-            <AvatarFallback>{user?.name?.slice(0, 2).toUpperCase() ?? 'U'}</AvatarFallback>
+            <AvatarImage src={displayImage} />
+            <AvatarFallback>{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel>{user?.name ?? 'User'}</DropdownMenuLabel>
+        <DropdownMenuLabel>{displayName}</DropdownMenuLabel>
 
         <DropdownMenuSeparator />
-
-        <DropdownMenuItem asChild>
-          <Link href="/profile" className="flex items-center">
-            <User className="mr-2 h-4 w-4" />
-            Profil Saya
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem asChild>
-          <Link href="/orders" className="flex items-center">
-            <Package className="mr-2 h-4 w-4" />
-            Pesanan Saya
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem asChild>
-          <Link href="/addresses" className="flex items-center">
-            <Truck className="mr-2 h-4 w-4" />
-            Alamat Pengiriman
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuSeparator />
-
-        <DropdownMenuItem asChild>
-          <Link href="/settings" className="flex items-center">
-            <Settings className="mr-2 h-4 w-4" />
-            Pengaturan
-          </Link>
-        </DropdownMenuItem>
-
-        <DropdownMenuItem className="flex items-center text-red-600 focus:text-red-600" onClick={handleLogout}>
-          <LogOut className="mr-2 h-4 w-4" />
-          {isLoading ? 'Loading...' : 'Keluar'}
-        </DropdownMenuItem>
+        {navItems.map((item) =>
+          item.onClick ? (
+            <DropdownMenuItem key={item.href} onClick={item.onClick} className="flex items-center">
+              <item.icon className="mr-2 h-4 w-4" />
+              {item.label}
+            </DropdownMenuItem>
+          ) : (
+            <DropdownMenuItem asChild key={item.href}>
+              <Link href={item.href} className="flex items-center">
+                <item.icon className="mr-2 h-4 w-4" />
+                {item.label}
+              </Link>
+            </DropdownMenuItem>
+          ),
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

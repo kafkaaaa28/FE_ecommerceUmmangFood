@@ -1,6 +1,6 @@
-import { ok } from 'assert';
 import { requestOtpApi, Logout } from './api/api.client';
 import { signIn, signOut } from 'next-auth/react';
+import { DEFAULT_AUTH_CALLBACK_URL } from '@/auth/redirect';
 
 export async function requestOtp(email: string) {
   await requestOtpApi(email);
@@ -19,20 +19,21 @@ export async function loginWithOtp(email: string, otp: string, callbackUrl?: str
 
 export async function loginWithGoogle(callbackUrl?: string) {
   await signIn('google', {
-    redirectTo: callbackUrl ?? '/',
+    redirectTo: callbackUrl ?? DEFAULT_AUTH_CALLBACK_URL,
   });
 }
 
-export async function logoutCurrent(token?: string) {
-  const res = await Logout(token);
-  console.log(res, `Logout response from backend`);
+export async function logoutCurrent() {
+  let logoutError: string | null = null;
 
-  if (!res.ok) {
-    throw {
-      status: res.status,
-      code: res.code,
-      message: res.message,
-    };
+  try {
+    const res = await Logout();
+
+    if (!res.ok) {
+      logoutError = (typeof res.data === 'object' && res.data !== null && 'message' in res.data ? String(res.data.message) : null) ?? 'Failed to log out';
+    }
+  } catch (error) {
+    logoutError = error instanceof Error ? error.message : 'Failed to log out';
   }
 
   const result = await signOut({
@@ -41,7 +42,8 @@ export async function logoutCurrent(token?: string) {
   });
 
   return {
-    ok: res.ok,
+    ok: !logoutError,
+    message: logoutError,
     url: result?.url || '/',
   };
 }

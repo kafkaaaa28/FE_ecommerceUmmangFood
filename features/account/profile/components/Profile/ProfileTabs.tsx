@@ -3,17 +3,14 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Package, Star, CheckCircle, Clock, Truck, XCircle, Home, Briefcase, Plus, Settings as SettingsIcon } from 'lucide-react';
+import { Package, Star, CheckCircle, Clock, Truck, XCircle } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Textarea } from '@/components/ui/textarea';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import type { OrderStatus, UserProfile } from '../../types';
 import { formatCurrencyID, formatDateID } from '@/lib/utils/format';
 import CardInformation from '..//card/CardInformation';
@@ -86,8 +83,8 @@ export function ProfileTabs({ profile }: { profile: UserProfile }) {
 
           <Card>
             <CardContent className="p-6">
-              <p className="text-sm text-muted-foreground">Poin Aktif</p>
-              <p className="mt-1 text-2xl font-bold">{profile.points}</p>
+              <p className="text-sm text-muted-foreground">Wishlist Tersimpan</p>
+              <p className="mt-1 text-2xl font-bold">{profile.stats?.wishlistCount ?? 0}</p>
             </CardContent>
           </Card>
 

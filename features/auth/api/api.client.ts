@@ -1,4 +1,4 @@
-import { apiFetch } from '@/lib/utils/api/express.client';
+import { apiFetch, apiFetchClient } from '@/lib/api/express.client';
 
 export async function requestOtpApi(email: string) {
   const res = await apiFetch(`/auth/request-otp`, {
@@ -18,17 +18,10 @@ export async function requestOtpApi(email: string) {
   return res.data;
 }
 
-export async function Logout(token?: string) {
-  const res = await apiFetch('/auth/logout', {
+export async function Logout() {
+  const res = await apiFetchClient('/api/auth/logout', {
     method: 'POST',
-    token,
   });
-  if (!res.ok) {
-    throw {
-      status: res.status,
-      code: res.data?.code ?? null,
-      message: res.data?.message ?? 'Gagal Logout',
-    };
-  }
-  return res.data;
+
+  return res;
 }

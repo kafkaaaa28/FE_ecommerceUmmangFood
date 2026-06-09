@@ -60,12 +60,14 @@ export function useVerifyPhoneOtpController(phone: string, open: boolean, onSucc
   };
 
   const submit = form.handleSubmit(async ({ otp }) => {
-    await VerifyOtpPhone(phone, otp);
-    onSuccess?.();
     try {
-    } catch {
+      await VerifyOtpPhone(phone, otp);
+      onSuccess?.();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'OTP salah atau kadaluarsa.';
       form.setError('otp', {
-        message: 'OTP salah atau kadaluarsa.',
+        type: 'server',
+        message,
       });
     }
   });

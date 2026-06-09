@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { DEFAULT_AUTH_CALLBACK_URL } from '@/auth/redirect';
 import { verifyauthOtpSchema, type VerifyauthOtpInput } from '../schema/auth.schema';
 import { requestOtp, loginWithOtp } from '../auth.usecases';
 
@@ -48,7 +49,7 @@ export function useVerifyOtpController(emailFromQuery: string, callbackUrl: stri
       form.setError('otp', { message: 'OTP salah atau kadaluarsa.' });
       return;
     }
-    router.push(callbackUrl || '/');
+    router.push(result?.url ?? callbackUrl ?? DEFAULT_AUTH_CALLBACK_URL);
   });
 
   const resend = async () => {

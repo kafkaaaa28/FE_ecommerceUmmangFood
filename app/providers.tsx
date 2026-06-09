@@ -7,7 +7,7 @@ import { SessionGuard } from '@/auth/SessionGuard';
 const queryClient = new QueryClient();
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <SessionProvider>
+    <SessionProvider refetchInterval={60} refetchOnWindowFocus>
       <SessionGuard />
       <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
     </SessionProvider>

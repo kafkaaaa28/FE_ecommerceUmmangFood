@@ -1,5 +1,25 @@
 export type OrderStatus = 'delivered' | 'shipped' | 'processing' | 'cancelled';
-
+export type UserByIdResponse = {
+  id: string;
+  email: string;
+  name: string | null;
+  image: string | null;
+  role: string;
+  status: string;
+};
+export type UserProfileResponse = {
+  id: string;
+  updatedAt: Date;
+  phone: string | null;
+  name: string | null;
+  email: string;
+  image: string | null;
+  imagePublicId: string | null;
+  phoneVerifiedAt: Date | null;
+  role: string;
+  status: string;
+  createdAt: Date;
+};
 export interface AddressItem {
   id: string;
   label: string;

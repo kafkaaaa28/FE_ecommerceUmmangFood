@@ -11,10 +11,12 @@ export type AddressListItem = {
   label: string;
   recipientName: string;
   phone: string;
+  kodePos?: string | null;
   jalan: string;
   detail: string | null;
   kelurahan: string;
   kecamatan: string;
   kota: string;
   provinsi: string;
+  origin: string | null;
 };

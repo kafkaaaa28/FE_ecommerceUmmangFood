@@ -4,7 +4,6 @@ import { LoadingButton } from '@/components/common/ButtonLoading';
 import { formatDateID } from '@/lib/utils/format';
 import { ConfirmDeleteDialog } from '@/components/common/Dialog/DialogDelete';
 import { deletePhoneUser } from '../../api/api.client';
-import { useSession } from 'next-auth/react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { useRouter } from 'next/navigation';
@@ -24,20 +23,17 @@ type Props = {
 };
 
 export function RequestOtpPhone({ Dataphone, phone, onphoneChange, phoneError, hasPhoneFromDb, disabled = false, submitting }: Props) {
-  const { data: session } = useSession();
   const [openDeletePhone, setOpenDeletePhone] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   async function handleDeleteClick() {
-    const token = session?.accessToken;
-    if (!token) return;
     setLoading(true);
     try {
-      await deletePhoneUser(Dataphone.phone, token);
+      await deletePhoneUser(Dataphone.phone);
       toast.success('Berhasil Menghapus Nomor telepon', { position: 'top-right' });
       router.refresh();
     } catch (error) {
-      toast.error('gagal Menghapus Nomor telepon', { position: 'top-right' });
+      toast.error(error instanceof Error ? error.message : 'Gagal Menghapus Nomor telepon', { position: 'top-right' });
     } finally {
       setLoading(false);
       setOpenDeletePhone(false);

@@ -90,12 +90,12 @@ export const { handlers, auth, signOut } = NextAuth({
         return mergeTokenWithUser(token as AppToken, user);
       }
 
-      if (typeof token.accessTokenExpiresAt === 'number' && Date.now() < token.accessTokenExpiresAt - 5_000) {
-        return token;
-      }
-
       if (typeof token.refreshTokenExpiresAt !== 'number' || Date.now() >= token.refreshTokenExpiresAt) {
         return clearAuthToken(token as AppToken, 'SessionExpired');
+      }
+
+      if (typeof token.accessTokenExpiresAt === 'number' && Date.now() < token.accessTokenExpiresAt - 5_000) {
+        return token;
       }
 
       const refreshed = await refreshAccessTokenOnce(token as AppToken);
@@ -104,11 +104,10 @@ export const { handlers, auth, signOut } = NextAuth({
     },
 
     async session({ session, token }) {
-      if (token.error === 'SessionExpired' || !token.accessToken) {
+      if (token.error === 'SessionExpired' || !token.accessToken || !token.user) {
         return {
           ...session,
           user: undefined,
-          accessToken: undefined,
           error: token.error,
         };
       }
@@ -120,7 +119,6 @@ export const { handlers, auth, signOut } = NextAuth({
         };
       }
 
-      session.accessToken = token.accessToken;
       session.error = token.error;
       return session;
     },

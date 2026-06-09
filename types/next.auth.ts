@@ -17,7 +17,6 @@ declare module 'next-auth' {
 
   interface Session {
     user?: AppUser & DefaultSession['user'];
-    accessToken?: string;
     error?: SessionError;
   }
 }

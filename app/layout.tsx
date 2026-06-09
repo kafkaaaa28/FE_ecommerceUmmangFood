@@ -26,7 +26,7 @@ export default function RootLayout({
       <body suppressHydrationWarning className={`${poppins.className} antialiased`}>
         <Providers>
           {children}
-          <Toaster />
+          <Toaster position="top-right" />
         </Providers>
       </body>
     </html>

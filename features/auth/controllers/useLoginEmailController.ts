@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { DEFAULT_AUTH_CALLBACK_URL } from '@/auth/redirect';
 import { loginWithGoogle, requestOtp } from '../auth.usecases';
 import { loginEmailSchema, type LoginEmailInput } from '../schema/auth.schema';
 import { getLoginErrorMessage } from '@/auth/login-error';
@@ -11,7 +12,7 @@ import { getLoginErrorMessage } from '@/auth/login-error';
 export function useLoginEmailController() {
   const router = useRouter();
   const params = useSearchParams();
-  const callbackUrl = params.get('callbackUrl') ?? '/';
+  const callbackUrl = params.get('callbackUrl') ?? DEFAULT_AUTH_CALLBACK_URL;
   const [isGoogleSubmitting, setIsGoogleSubmitting] = useState(false);
   const form = useForm<LoginEmailInput>({
     resolver: zodResolver(loginEmailSchema),

@@ -1,15 +1,17 @@
 'use client';
 
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { DEFAULT_AUTH_CALLBACK_URL } from '@/auth/redirect';
 import { useVerifyOtpController } from '@/features/auth/controllers/useVerifyOtpController';
 import { CardOtp } from '@/features/auth/component/CardOtp';
 export default function VerifyOtpPage() {
   const params = useSearchParams();
   const router = useRouter();
   const email = params.get('email') ?? '';
-  const callbackUrl = params.get('callbackUrl') ?? '/';
+  const callbackUrl = params.get('callbackUrl') ?? DEFAULT_AUTH_CALLBACK_URL;
+  const c = useVerifyOtpController(email, callbackUrl);
+
   if (!email) {
     return (
       <main className="h-full flex items-center justify-center px-4">
@@ -26,7 +28,6 @@ export default function VerifyOtpPage() {
       </main>
     );
   }
-  const c = useVerifyOtpController(email, callbackUrl);
 
   return (
     <div className=" w-full flex h-full md:h-auto items-center justify-center  items-center ">

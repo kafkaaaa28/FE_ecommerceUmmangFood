@@ -1,6 +1,6 @@
 'use client';
 
-import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogFooter, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { AlertDialog, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { toast } from 'sonner';
 import { VerifyOtpFormPhone } from '../form/VerifyOtpPhone';
 import { useVerifyPhoneOtpController } from '../../controllers/phoneVerifyController';
@@ -21,6 +21,8 @@ export function DialogVerifyOtpPhone({ phone, open, onOpenChange }: DialogVerify
 
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
+      <AlertDialogTitle className="text-lg font-semibold">Verifikasi Nomor Telepon</AlertDialogTitle>
+      <AlertDialogDescription>Masukkan kode OTP yang telah dikirim ke nomor telepon Anda untuk memverifikasi kepemilikan nomor tersebut.</AlertDialogDescription>
       <AlertDialogContent className="sm:max-w-sm">
         <form onSubmit={otpController.submit}>
           <VerifyOtpFormPhone

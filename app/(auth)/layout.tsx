@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { auth } from '@/auth/auth.config';
+import { getRoleLandingPath } from '@/auth/redirect';
 import { redirect } from 'next/navigation';
 
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   const session = await auth();
-  if (session?.accessToken) {
-    redirect('/');
+  if (session?.user?.role) {
+    redirect(getRoleLandingPath(session.user?.role));
   }
   return (
     <div className="bg-[#F6F6F8] flex items-center flex-col h-screen">
