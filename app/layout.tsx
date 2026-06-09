@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Poppins } from 'next/font/google';
+import Script from 'next/script';
 import Providers from './providers';
 import { Toaster } from '@/components/ui/sonner';
 import './globals.css';
@@ -22,12 +23,18 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body suppressHydrationWarning className={`${poppins.className} antialiased`}>
+      <html lang="en" suppressHydrationWarning>
+      <body className={`${poppins.className} antialiased`}>
         <Providers>
           {children}
           <Toaster position="top-right" />
         </Providers>
+        <Script
+          id="midtrans-snap"
+          src="https://app.sandbox.midtrans.com/snap/snap.js"
+          data-client-key={process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY}
+          strategy="lazyOnload"
+        />
       </body>
     </html>
   );
